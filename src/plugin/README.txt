@@ -123,6 +123,7 @@ Requires WordPress 6.3 or newer. Updates block editor compatibility, including p
 
 = 5.10.1 =
 * Fix an access-control issue that could expose restricted post data through player embeds.
+* Patch security vulnerabilities in npm dependencies.
 
 = 5.10.0 =
 * Verify compatibility with WordPress 7.1.2.
