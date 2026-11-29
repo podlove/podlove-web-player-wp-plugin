@@ -5,7 +5,7 @@ Tags: podcasting, audio
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 5.10.0
+Stable tag: 5.10.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 

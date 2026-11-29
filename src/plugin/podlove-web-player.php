@@ -18,7 +18,7 @@
  * Description:       Audio First Podcast Web Player
  * Requires at least: 6.3
  * Requires PHP:      7.2
- * Version:           5.10.0
+ * Version:           5.10.1
  * Author:            Podlove
  * Author URI:        http://podlove.org
  * License:           MIT
@@ -32,7 +32,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'PODLOVE_WEB_PLAYER_VERSION', '5.10.0' );
+define( 'PODLOVE_WEB_PLAYER_VERSION', '5.10.1' );
 define( 'PODLOVE_WEB_PLAYER_PATH', plugins_url( '', __FILE__ ) );
 
 /**
