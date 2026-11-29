@@ -126,9 +126,15 @@ class Podlove_Web_Player_Shortcode
 
         // if a post is provided
         if (isset($attributes['post'])) {
+            $postId = $attributes['post'];
+            $data = $this->embedData->post($postId, true);
+            if (is_wp_error($data)) {
+                return null;
+            }
+
             return array(
-                'url' => $this->routes['post'] . '/' . $attributes['post'],
-                'data' => $this->embedData->post($attributes['post']),
+                'url' => $this->routes['post'] . '/' . $postId,
+                'data' => $data,
             );
         }
 
@@ -138,28 +144,16 @@ class Podlove_Web_Player_Shortcode
         }
 
         if ($this->interoperability->isPublisherActive()) {
-            if (isset($attributes['publisher'])) {
-                return array(
-                    'url' => $this->routes['publisher'] . '/' . $attributes['publisher'],
-                    'data' => $this->embedData->episode($attributes['publisher']),
-                );
+            $postId = $attributes['publisher'] ?? $attributes['post_id'] ?? get_the_ID();
+            $data = $this->embedData->episode($postId, true);
+            if (is_wp_error($data)) {
+                return null;
             }
 
-            if (isset($attributes['post_id'])) {
-                return array(
-                    'url' => $this->routes['publisher'] . '/' . $attributes['post_id'],
-                    'data' => $this->embedData->episode($attributes['post_id']),
-                );
-            }
-
-            $id = get_the_ID();
-
-            if (isset($id)) {
-                return array(
-                    'url' => $this->routes['publisher'] . '/' . $id,
-                    'data' => $this->embedData->episode($id),
-                );
-            }
+            return array(
+                'url' => $this->routes['publisher'] . '/' . $postId,
+                'data' => $data,
+            );
         }
     }
 

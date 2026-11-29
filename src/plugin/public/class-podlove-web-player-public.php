@@ -168,4 +168,13 @@ class Podlove_Web_Player_Public
     {
         $this->api->registerRoutes();
     }
+
+    public function protected_post_headers($headers)
+    {
+        if (is_singular() && !empty(get_queried_object()->post_password)) {
+            $headers['Cache-Control'] = 'private, no-store';
+        }
+
+        return $headers;
+    }
 }

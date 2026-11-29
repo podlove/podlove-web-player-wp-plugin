@@ -113,7 +113,7 @@ class Podlove_Web_Player_Embed_API
                             'required' => true,
                         ),
                     ),
-                    'permission_callback' => [$this, 'check_post_access_permissions'],
+                    'permission_callback' => [$this, 'check_publisher_access_permissions'],
                 )
             );
 
@@ -204,13 +204,13 @@ class Podlove_Web_Player_Embed_API
 
     public function post(WP_REST_Request $request)
     {
-        $postId = $request->get_param('id');
+        $postId = $request->get_url_params()['id'] ?? null;
         return rest_ensure_response($this->data->post($postId));
     }
 
     public function episode(WP_REST_Request $request)
     {
-        $publisherId = $request->get_param('id');
+        $publisherId = $request->get_url_params()['id'] ?? null;
         return rest_ensure_response($this->data->episode($publisherId));
     }
 
@@ -248,25 +248,19 @@ class Podlove_Web_Player_Embed_API
         return rest_ensure_response($this->options->read());
     }
 
-    public function check_post_access_permissions($request) {
-      $post_id = $request->get_param('id');
+    public function check_post_access_permissions(WP_REST_Request $request)
+    {
+        return $this->check_source_access_permissions($request, 'post');
+    }
 
-      if (!$post_id) {
-          return false;
-      }
+    public function check_publisher_access_permissions(WP_REST_Request $request)
+    {
+        return $this->check_source_access_permissions($request, 'publisher');
+    }
 
-      $post = get_post($post_id);
-
-      if (!$post) {
-          return false;
-      }
-
-      if ('publish' === $post->post_status) {
-          // The post is public, allow access.
-          return true;
-      } else {
-          // The post is not public, check if the user can edit posts.
-          return current_user_can('edit_posts', $post_id);
-      }
-  }
+    private function check_source_access_permissions(WP_REST_Request $request, $source)
+    {
+        $post = $this->data->get_source_post($request->get_url_params()['id'] ?? null, $source);
+        return is_wp_error($post) ? $post : true;
+    }
 }

@@ -121,6 +121,9 @@ Requires WordPress 6.3 or newer. Updates block editor compatibility, including p
 
 == Changelog ==
 
+= 5.10.1 =
+* Fix an access-control issue that could expose restricted post data through player embeds.
+
 = 5.10.0 =
 * Verify compatibility with WordPress 7.1.2.
 * Avoid empty episode preview requests when choosing Publisher or Post in the block.

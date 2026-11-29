@@ -1,5 +1,5 @@
 import { get } from 'lodash'
-import { previewEpisode, loadScript } from './utils'
+import { previewEpisode, loadScript, type } from './utils'
 import logo from './logo'
 
 const { useState, useEffect, useCallback } = wp.element
@@ -58,8 +58,22 @@ export default function Player({ attributes }) {
 
     let cancelled = false
     let container = null
+    const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
+        const source = type(attributes)
+        let episodeData = episode
+        if (source === 'post' || source === 'publisher') {
+          const response = await fetch(episode, {
+            headers: { 'X-WP-Nonce': settings.nonce },
+            signal: controller.signal,
+          })
+          if (!response.ok) {
+            throw new Error('Could not load episode data')
+          }
+          episodeData = await response.json()
+        }
+
         const base = get(get(plugin, 'settings.source.items'), get(plugin, 'settings.source.selected'))
         const { ownerDocument } = node
         await loadScript(base + 'embed.js', 'podlovePlayer', ownerDocument)
@@ -73,7 +87,7 @@ export default function Player({ attributes }) {
         container = ownerDocument.createElement('div')
         node.appendChild(container)
         container.innerHTML = get(plugin, ['templates', attributes.template], '')
-        await ownerDocument.defaultView.podlovePlayer(container, episode, config)
+        await ownerDocument.defaultView.podlovePlayer(container, episodeData, config)
         if (cancelled) {
           clearPlayer(container)
           container.remove()
@@ -87,6 +101,7 @@ export default function Player({ attributes }) {
 
     return () => {
       cancelled = true
+      controller.abort()
       clearTimeout(timer)
       if (container) {
         clearPlayer(container)
