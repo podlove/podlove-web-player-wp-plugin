@@ -3,13 +3,15 @@ on: push
 jobs:
   qualify:
     runs-on: ubuntu-latest
+    env:
+      PODLOVE_NPM_VERSION: '11.18.0'
     steps:
       - uses: actions/checkout@v3
-      - name: install
+      - name: Set up Devbox
         uses: jetpack-io/devbox-install-action@v0.16.0
         with:
           enable-cache: true
-      - name: install
-        run: devbox run npm ci
-      - name: build
-        run: devbox run npm run build
+      - name: Install dependencies
+        run: devbox run -- npx --yes --package="npm@$PODLOVE_NPM_VERSION" -- npm ci
+      - name: Build
+        run: devbox run -- npx --yes --package="npm@$PODLOVE_NPM_VERSION" -- npm run build
